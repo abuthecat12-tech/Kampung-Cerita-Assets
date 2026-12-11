@@ -131,9 +131,8 @@ func _build_camera() -> void:
 	camera.name = "Kamera"
 	camera.position = Vector3(23, 23, 23)
 	camera.fov = 55.0
-	add_child(camera)
-	camera.look_at(Vector3.ZERO, Vector3.UP)
 	camera.set_script(CAMERA_SCRIPT)
+	add_child(camera)
 
 func _build_ui() -> void:
 	var layer := CanvasLayer.new()
