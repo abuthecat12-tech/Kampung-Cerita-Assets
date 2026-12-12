@@ -31,7 +31,7 @@ func _pick_target() -> void:
 	pause = rng.randf_range(0.8, 3.0)
 
 func _draw() -> void:
-	draw_ellipse(Vector2(0, 20), Vector2(12, 5), Color(0, 0, 0, 0.2))
+	draw_circle(Vector2(0, 20), 12, Color(0, 0, 0, 0.2))
 	draw_rect(Rect2(-9, -3, 18, 19), tint)
 	draw_rect(Rect2(-8, -15, 16, 13), Color("#e7b991"))
 	draw_rect(Rect2(-9, -18, 18, 6), Color("#3a2a22"))
