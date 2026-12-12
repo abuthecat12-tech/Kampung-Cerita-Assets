@@ -1,18 +1,23 @@
-# KAMPUNG CERITA — Godot 4 (2D HD Top-Down)
+# KAMPUNG CERITA — Godot 4 (Realistic 2D Top-Down)
 
-Fondasi game simulasi kehidupan Indonesia dengan gaya pixel-art HD, kamera top-down, dan peta kampung terbuka.
+Fondasi game simulasi kehidupan Indonesia dengan visual 2D bergaya ilustrasi realistis, kamera top-down, dan peta kampung terbuka.
+
+## Arah visual
+- Bukan pixel art: warna alam, bayangan lembut, bentuk karakter dan bangunan yang lebih organik.
+- Kamera top-down yang mengikuti karakter.
+- Peta kampung luas dengan jalan tanah, rumah, warung, balai desa, sawah, sungai, dan pepohonan.
+- Gaya saat ini masih procedural placeholder; tahap berikutnya perlu mengganti gambar bentuk dasar dengan aset ilustrasi realistis berkualitas tinggi.
 
 ## Status prototipe
 - Godot 4, renderer Compatibility untuk perangkat Android.
-- Peta kampung luas dengan jalan, rumah, warung, balai desa, sawah, sungai, dan pepohonan.
-- Karakter pemain dengan kamera yang mengikuti.
-- Penduduk NPC bergerak secara sederhana.
+- Peta kampung terbuka berukuran 3200 x 2400.
+- Karakter pemain dan NPC bergerak.
 - Siklus waktu dan HUD hari/jam.
-- Kontrol keyboard (WASD/panah) dan dukungan input sentuh dasar.
+- Kontrol keyboard dan dukungan input sentuh dasar.
 
 ## Menjalankan
 1. Buka Godot 4.x.
-2. Pilih **Import** dan buka folder repository ini.
+2. Pilih Import dan buka folder repository ini.
 3. Pilih file `project.godot`.
 4. Tekan Play.
 
@@ -24,9 +29,10 @@ Fondasi game simulasi kehidupan Indonesia dengan gaya pixel-art HD, kamera top-d
 - `scripts/villager.gd` — perilaku dasar penduduk.
 
 ## Tahap berikutnya
-1. Ganti gambar placeholder dengan sprite sheet pixel-art HD.
-2. Tambahkan animasi jalan 4 arah, collision bangunan, dan joystick layar yang terlihat.
-3. Tambahkan interaksi rumah/toko, inventaris, uang, pekerjaan, relasi, dan penyimpanan.
-4. Optimalkan dan uji ekspor APK Android.
+1. Produksi aset karakter dan lingkungan realistis 2D dengan konsistensi sudut top-down.
+2. Tambahkan animasi 4 arah dan joystick virtual yang selalu terlihat.
+3. Tambahkan collision, interaksi bangunan, rumah bagian dalam, inventaris, uang, pekerjaan, dan relasi.
+4. Tambahkan save/load dan optimasi performa.
+5. Uji ekspor APK Android.
 
-Ini prototipe fondasi awal, belum merupakan game final. Aset asli tidak dihapus.
+Ini prototipe fondasi awal, belum game final dan belum diuji langsung di editor Godot pada perubahan terakhir.
