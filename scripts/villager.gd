@@ -9,7 +9,7 @@ func _ready() -> void:
 	z_index = 10
 	var rng := RandomNumberGenerator.new()
 	rng.randomize()
-	tint = [Color("#d98a55"), Color("#7c9fc7"), Color("#d5b66a"), Color("#79a978")][rng.randi_range(0, 3)]
+	tint = [Color("#b87851"), Color("#6889a5"), Color("#b89b5c"), Color("#668b69")][rng.randi_range(0, 3)]
 	_pick_target()
 
 func _physics_process(delta: float) -> void:
@@ -31,11 +31,11 @@ func _pick_target() -> void:
 	pause = rng.randf_range(0.8, 3.0)
 
 func _draw() -> void:
-	draw_circle(Vector2(0, 20), 12, Color(0, 0, 0, 0.2))
-	draw_rect(Rect2(-9, -3, 18, 19), tint)
-	draw_rect(Rect2(-8, -15, 16, 13), Color("#e7b991"))
-	draw_rect(Rect2(-9, -18, 18, 6), Color("#3a2a22"))
-	draw_rect(Rect2(-5, -10, 3, 3), Color("#29211c"))
-	draw_rect(Rect2(3, -10, 3, 3), Color("#29211c"))
-	draw_rect(Rect2(-8, 16, 6, 7), Color("#49342b"))
-	draw_rect(Rect2(2, 16, 6, 7), Color("#49342b"))
+	draw_circle(Vector2(0, 20), 12, Color(0.08, 0.12, 0.08, 0.2))
+	draw_rounded_rect(Rect2(-9, -3, 18, 19), 6, tint)
+	draw_rounded_rect(Rect2(-8, -15, 16, 13), 6, Color("#d8a47e"))
+	draw_ellipse(Vector2(0, -16), Vector2(9, 5), Color("#35271f"))
+	draw_circle(Vector2(-3, -10), 1.2, Color("#29211c"))
+	draw_circle(Vector2(3, -10), 1.2, Color("#29211c"))
+	draw_rounded_rect(Rect2(-8, 16, 6, 8), 3, Color("#49342b"))
+	draw_rounded_rect(Rect2(2, 16, 6, 8), 3, Color("#49342b"))
