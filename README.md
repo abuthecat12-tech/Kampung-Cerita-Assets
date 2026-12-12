@@ -1,25 +1,32 @@
-# Kampung Cerita 3D — Godot 4
+# KAMPUNG CERITA — Godot 4 (2D HD Top-Down)
 
-Proyek ini adalah fondasi migrasi Kampung Cerita ke Godot 4 dengan renderer Compatibility agar lebih ramah perangkat Android.
+Fondasi game simulasi kehidupan Indonesia dengan gaya pixel-art HD, kamera top-down, dan peta kampung terbuka.
+
+## Status prototipe
+- Godot 4, renderer Compatibility untuk perangkat Android.
+- Peta kampung luas dengan jalan, rumah, warung, balai desa, sawah, sungai, dan pepohonan.
+- Karakter pemain dengan kamera yang mengikuti.
+- Penduduk NPC bergerak secara sederhana.
+- Siklus waktu dan HUD hari/jam.
+- Kontrol keyboard (WASD/panah) dan dukungan input sentuh dasar.
 
 ## Menjalankan
-1. Pasang Godot 4.3 atau versi 4.x yang lebih baru.
-2. Buka folder repository ini sebagai proyek Godot (pilih file `project.godot`).
-3. Tekan **F6/F5** atau tombol Play.
-
-## Kontrol
-- Sentuh dan geser layar untuk memutar kamera.
-- Scroll mouse untuk zoom.
-- Penduduk berjalan sendiri di sekitar desa.
-- Waktu desa berjalan otomatis.
+1. Buka Godot 4.x.
+2. Pilih **Import** dan buka folder repository ini.
+3. Pilih file `project.godot`.
+4. Tekan Play.
 
 ## Struktur
-- `project.godot` — konfigurasi proyek.
-- `scenes/main.tscn` — scene utama.
-- `scripts/world.gd` — membuat lingkungan desa, bangunan, pepohonan, waktu, dan UI.
+- `project.godot` — konfigurasi Godot.
+- `scenes/main.tscn` — scene utama 2D.
+- `scripts/world.gd` — peta, bangunan, pepohonan, NPC, dan HUD.
+- `scripts/player.gd` — gerakan karakter pemain dan kamera.
 - `scripts/villager.gd` — perilaku dasar penduduk.
-- `scripts/camera_controller.gd` — kamera orbit untuk desktop dan layar sentuh.
-- `assets/` — tempat memasukkan aset gambar, model 3D, audio, dan animasi.
 
-## Catatan
-Ini adalah prototipe awal yang dapat dijalankan, bukan hasil akhir. Aset visual dari repository aset perlu diimpor dan dipetakan ke scene Godot pada tahap berikutnya. Jangan menghapus file sumber aset asli.
+## Tahap berikutnya
+1. Ganti gambar placeholder dengan sprite sheet pixel-art HD.
+2. Tambahkan animasi jalan 4 arah, collision bangunan, dan joystick layar yang terlihat.
+3. Tambahkan interaksi rumah/toko, inventaris, uang, pekerjaan, relasi, dan penyimpanan.
+4. Optimalkan dan uji ekspor APK Android.
+
+Ini prototipe fondasi awal, belum merupakan game final. Aset asli tidak dihapus.
