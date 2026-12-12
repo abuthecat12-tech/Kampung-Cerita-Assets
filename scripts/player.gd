@@ -42,12 +42,12 @@ func _input(event: InputEvent) -> void:
 func _draw() -> void:
 	# Karakter manusia bergaya ilustrasi 2D lembut, bukan sprite kotak pixel.
 	draw_circle(Vector2(0, 27), 18, Color(0.08, 0.12, 0.08, 0.22))
-	draw_rounded_rect(Rect2(-13, -7, 26, 30), 7, Color("#315d83"))
-	draw_rounded_rect(Rect2(-10, -19, 20, 19), 8, Color("#d8a47e"))
-	draw_ellipse(Vector2(0, -19), Vector2(11, 6), Color("#34271f"))
+	draw_rect(Rect2(-13, -7, 26, 30), Color("#315d83"))
+	draw_circle(Vector2(0, -10), 10, Color("#d8a47e"))
+	draw_circle(Vector2(0, -19), 11, Color("#34271f"))
 	draw_circle(Vector2(-4, -11), 1.6, Color("#30231d"))
 	draw_circle(Vector2(4, -11), 1.6, Color("#30231d"))
-	draw_rounded_rect(Rect2(-12, 19, 10, 11), 4, Color("#49352c"))
-	draw_rounded_rect(Rect2(2, 19, 10, 11), 4, Color("#49352c"))
+	draw_rect(Rect2(-12, 19, 10, 11), Color("#49352c"))
+	draw_rect(Rect2(2, 19, 10, 11), Color("#49352c"))
 	draw_line(Vector2(-8, 0), Vector2(8, 0), Color("#6d94b4"), 2.0)
 	draw_string(ThemeDB.fallback_font, Vector2(-30, -34), "KAMU", HORIZONTAL_ALIGNMENT_LEFT, 60, 12, Color.WHITE)
