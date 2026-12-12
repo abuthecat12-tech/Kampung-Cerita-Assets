@@ -88,7 +88,7 @@ func _draw_house(pos: Vector2, wall: Color, roof: Color, label: String) -> void:
 
 func _draw_tree(pos: Vector2, scale: float) -> void:
 	var s := 34.0 * scale
-	draw_ellipse(pos + Vector2(5, 20 * scale), Vector2(s * 1.05, s * 0.45), Color(0.12, 0.18, 0.12, 0.2))
+	draw_circle(pos + Vector2(5, 20 * scale), s * 0.65, Color(0.12, 0.18, 0.12, 0.2))
 	draw_rect(Rect2(pos + Vector2(-7, -2), Vector2(14, 34) * scale), Color("#79553a"))
 	draw_circle(pos + Vector2(-12 * scale, -12 * scale), s * 0.78, Color("#397448"))
 	draw_circle(pos + Vector2(13 * scale, -18 * scale), s * 0.86, Color("#477f4c"))
