@@ -1,163 +1,120 @@
-extends Node3D
+extends Node2D
 
-const VILLAGER_SCENE_SCRIPT = preload("res://scripts/villager.gd")
-const CAMERA_SCRIPT = preload("res://scripts/camera_controller.gd")
+const PLAYER_SCRIPT = preload("res://scripts/player.gd")
+const VILLAGER_SCRIPT = preload("res://scripts/villager.gd")
+const WORLD_SIZE := Vector2(3200, 2400)
+const TILE := 64
 
-@export_range(1, 30) var starting_villagers: int = 8
-
-var villagers: Array[Node3D] = []
-var time_of_day: float = 8.0
-var day_count: int = 1
-var sun: DirectionalLight3D
-var sky_environment: Environment
-var info_label: Label
+var player: CharacterBody2D
+var day_minutes := 8.0 * 60.0
+var day_count := 1
+var status_label: Label
 
 func _ready() -> void:
-	_build_environment()
-	_build_ground()
-	_build_village()
-	_build_camera()
-	_build_ui()
-	for i in range(starting_villagers):
-		_spawn_villager()
-	print("Kampung Cerita 3D siap. Selamat datang!")
+	queue_redraw()
+	_spawn_player()
+	_spawn_villagers(14)
+	_build_hud()
+	print("KAMPUNG CERITA 2D siap.")
 
 func _process(delta: float) -> void:
-	time_of_day += delta * 0.035
-	if time_of_day >= 24.0:
-		time_of_day = 0.0
+	day_minutes += delta * 2.0
+	if day_minutes >= 24.0 * 60.0:
+		day_minutes = 0.0
 		day_count += 1
-	_update_daylight()
-	if is_instance_valid(info_label):
-		info_label.text = "Hari %d  |  %02d:%02d  |  Penduduk: %d" % [day_count, int(time_of_day), int(fposmod(time_of_day * 60.0, 60.0)), villagers.size()]
+	if is_instance_valid(status_label):
+		status_label.text = "KAMPUNG CERITA   |   HARI %d   |   %02d:%02d" % [day_count, int(day_minutes / 60.0), int(fmod(day_minutes, 60.0))]
 
-func _build_environment() -> void:
-	var world_env := WorldEnvironment.new()
-	sky_environment = Environment.new()
-	sky_environment.background_mode = Environment.BG_SKY
-	var sky := Sky.new()
-	var sky_mat := ProceduralSkyMaterial.new()
-	sky_mat.sky_top_color = Color(0.18, 0.42, 0.72)
-	sky_mat.sky_horizon_color = Color(0.72, 0.83, 0.91)
-	sky.sky_material = sky_mat
-	sky_environment.sky = sky
-	sky_environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	sky_environment.ambient_light_color = Color(0.72, 0.78, 0.82)
-	sky_environment.ambient_light_energy = 0.8
-	world_env.environment = sky_environment
-	add_child(world_env)
+func _draw() -> void:
+	# Lahan rumput dasar dengan pola ubin halus.
+	draw_rect(Rect2(Vector2.ZERO, WORLD_SIZE), Color("#5f9b50"))
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 7212026
+	for y in range(0, int(WORLD_SIZE.y), TILE):
+		for x in range(0, int(WORLD_SIZE.x), TILE):
+			var shade := rng.randf_range(-0.035, 0.035)
+			var c := Color(0.38 + shade, 0.62 + shade, 0.31 + shade)
+			draw_rect(Rect2(x, y, TILE, TILE), c)
+			for j in range(3):
+				var dot := Vector2(x + rng.randf_range(6, 58), y + rng.randf_range(6, 58))
+				draw_rect(Rect2(dot, Vector2(3, 3)), Color("#78ad5c"))
+	# Sungai di sisi timur.
+	draw_rect(Rect2(2730, 0, 470, 2400), Color("#4a9fc0"))
+	for y in range(0, 2400, 48):
+		draw_line(Vector2(2750, y), Vector2(3150, y + 16), Color("#77c4d4"), 4.0)
+	# Jalan kampung dan cabang.
+	draw_rect(Rect2(0, 1100, 2800, 150), Color("#c5a77a"))
+	draw_rect(Rect2(850, 0, 150, 2400), Color("#c5a77a"))
+	draw_rect(Rect2(1600, 650, 150, 1750), Color("#c5a77a"))
+	draw_line(Vector2(0, 1175), Vector2(2700, 1175), Color("#e4c99b"), 5.0)
+	# Petak sawah.
+	for i in range(4):
+		var r := Rect2(2050 + (i % 2) * 300, 220 + (i / 2) * 260, 250, 190)
+		draw_rect(r, Color("#78b7a0"))
+		draw_rect(Rect2(r.position + Vector2(10, 10), r.size - Vector2(20, 20)), Color("#9acb9b"), false, 5.0)
+	# Rumah dan fasilitas kampung.
+	_draw_house(Vector2(300, 450), Color("#e6c99c"), Color("#8b4b35"), "RUMAH")
+	_draw_house(Vector2(1250, 350), Color("#d9d5bd"), Color("#4f7184"), "WARUNG")
+	_draw_house(Vector2(1900, 900), Color("#e8bd83"), Color("#9a5438"), "BALAI DESA")
+	_draw_house(Vector2(400, 1550), Color("#d8c6a7"), Color("#6d4937"), "RUMAH")
+	_draw_house(Vector2(2100, 1650), Color("#d8d0b8"), Color("#4d6d83"), "TOKO")
+	# Pepohonan tersebar, tidak menutup jalan.
+	for i in range(90):
+		var p := Vector2(rng.randf_range(80, 2600), rng.randf_range(80, 2300))
+		if absf(p.y - 1175) < 145 or absf(p.x - 925) < 145 or absf(p.x - 1675) < 145:
+			continue
+		if p.x > 2000 and p.y < 800:
+			continue
+		_draw_tree(p, rng.randf_range(0.8, 1.2))
 
-	sun = DirectionalLight3D.new()
-	sun.rotation_degrees = Vector3(-48.0, -35.0, 0.0)
-	sun.light_energy = 1.2
-	sun.shadow_enabled = true
-	add_child(sun)
+func _draw_house(pos: Vector2, wall: Color, roof: Color, label: String) -> void:
+	draw_rect(Rect2(pos + Vector2(8, 18), Vector2(190, 140)), Color(0, 0, 0, 0.18))
+	draw_rect(Rect2(pos, Vector2(190, 132)), wall)
+	draw_rect(Rect2(pos + Vector2(-12, -28), Vector2(214, 72)), roof)
+	draw_rect(Rect2(pos + Vector2(76, 68), Vector2(38, 64)), Color("#65442f"))
+	draw_rect(Rect2(pos + Vector2(20, 42), Vector2(38, 34)), Color("#8cc7d2"))
+	draw_rect(Rect2(pos + Vector2(132, 42), Vector2(38, 34)), Color("#8cc7d2"))
+	draw_rect(Rect2(pos + Vector2(20, 42), Vector2(38, 4)), Color("#f4e7c7"))
+	draw_string(ThemeDB.fallback_font, pos + Vector2(54, 158), label, HORIZONTAL_ALIGNMENT_LEFT, -1, 17, Color("#fff4d8"))
 
-func _build_ground() -> void:
-	var body := StaticBody3D.new()
-	body.name = "Tanah"
-	add_child(body)
-	var mesh := BoxMesh.new()
-	mesh.size = Vector3(80.0, 0.5, 80.0)
-	var ground := MeshInstance3D.new()
-	ground.mesh = mesh
-	ground.position.y = -0.25
-	var mat := StandardMaterial3D.new()
-	mat.albedo_color = Color(0.30, 0.52, 0.25)
-	ground.material_override = mat
-	body.add_child(ground)
-	var shape := CollisionShape3D.new()
-	var box := BoxShape3D.new()
-	box.size = mesh.size
-	shape.shape = box
-	shape.position.y = -0.25
-	body.add_child(shape)
+func _draw_tree(pos: Vector2, scale: float) -> void:
+	var s := 28.0 * scale
+	draw_rect(Rect2(pos + Vector2(-7, 0), Vector2(14, 28) * scale), Color("#765039"))
+	draw_circle(pos + Vector2(0, -12 * scale), s, Color("#286b3b"))
+	draw_circle(pos + Vector2(-15 * scale, -4 * scale), s * 0.72, Color("#347e42"))
+	draw_circle(pos + Vector2(15 * scale, -3 * scale), s * 0.72, Color("#3c8848"))
+	draw_circle(pos + Vector2(-7 * scale, -22 * scale), s * 0.35, Color("#67a957"))
 
-func _build_village() -> void:
-	var buildings := Node3D.new()
-	buildings.name = "Bangunan"
-	add_child(buildings)
-	var positions := [Vector3(-9, 0, -7), Vector3(0, 0, -9), Vector3(9, 0, -7), Vector3(-9, 0, 7), Vector3(0, 0, 9), Vector3(9, 0, 7)]
-	for i in range(positions.size()):
-		_make_house(buildings, positions[i], i)
+func _spawn_player() -> void:
+	player = CharacterBody2D.new()
+	player.name = "Pemain"
+	player.set_script(PLAYER_SCRIPT)
+	player.position = Vector2(700, 1200)
+	add_child(player)
 
-	# Jalan utama dan jalan silang.
-	_make_box(buildings, Vector3(0, 0.02, 0), Vector3(25, 0.05, 2.2), Color(0.68, 0.57, 0.40))
-	_make_box(buildings, Vector3(0, 0.025, 0), Vector3(2.0, 0.06, 25), Color(0.68, 0.57, 0.40))
+func _spawn_villagers(amount: int) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.randomize()
+	for i in range(amount):
+		var npc := CharacterBody2D.new()
+		npc.set_script(VILLAGER_SCRIPT)
+		npc.position = Vector2(rng.randf_range(250, 2450), rng.randf_range(250, 2150))
+		add_child(npc)
 
-	for p in [Vector3(-16, 0, -14), Vector3(16, 0, -14), Vector3(-16, 0, 14), Vector3(16, 0, 14), Vector3(-18, 0, 0), Vector3(18, 0, 0)]:
-		_make_tree(buildings, p)
-
-func _make_house(parent: Node3D, pos: Vector3, variant: int) -> void:
-	var house := Node3D.new()
-	house.position = pos
-	parent.add_child(house)
-	var wall_colors := [Color(0.88, 0.75, 0.55), Color(0.82, 0.84, 0.78), Color(0.76, 0.61, 0.43)]
-	_make_box(house, Vector3(0, 1.0, 0), Vector3(4.2, 2.0, 3.6), wall_colors[variant % wall_colors.size()])
-	_make_box(house, Vector3(0, 2.35, 0), Vector3(4.8, 0.35, 4.2), Color(0.42, 0.20, 0.13))
-	_make_box(house, Vector3(0, 2.75, 0), Vector3(4.0, 0.25, 3.8), Color(0.50, 0.24, 0.15))
-	_make_box(house, Vector3(0, 0.55, 1.83), Vector3(0.9, 1.1, 0.08), Color(0.30, 0.18, 0.10))
-
-func _make_tree(parent: Node3D, pos: Vector3) -> void:
-	var tree := Node3D.new()
-	tree.position = pos
-	parent.add_child(tree)
-	_make_box(tree, Vector3(0, 1.0, 0), Vector3(0.35, 2.0, 0.35), Color(0.34, 0.22, 0.12))
-	var crown := MeshInstance3D.new()
-	var sphere := SphereMesh.new()
-	sphere.radius = 1.25
-	sphere.height = 2.5
-	crown.mesh = sphere
-	crown.position.y = 2.5
-	var mat := StandardMaterial3D.new()
-	mat.albedo_color = Color(0.16, 0.39, 0.17)
-	crown.material_override = mat
-	tree.add_child(crown)
-
-func _make_box(parent: Node3D, pos: Vector3, dimensions: Vector3, color: Color) -> void:
-	var mesh_instance := MeshInstance3D.new()
-	var box := BoxMesh.new()
-	box.size = dimensions
-	mesh_instance.mesh = box
-	mesh_instance.position = pos
-	var material := StandardMaterial3D.new()
-	material.albedo_color = color
-	material.roughness = 0.95
-	mesh_instance.material_override = material
-	parent.add_child(mesh_instance)
-
-func _build_camera() -> void:
-	var camera := Camera3D.new()
-	camera.name = "Kamera"
-	camera.position = Vector3(23, 23, 23)
-	camera.fov = 55.0
-	camera.set_script(CAMERA_SCRIPT)
-	add_child(camera)
-
-func _build_ui() -> void:
+func _build_hud() -> void:
 	var layer := CanvasLayer.new()
 	add_child(layer)
 	var panel := PanelContainer.new()
-	panel.position = Vector2(16, 16)
+	panel.position = Vector2(18, 18)
 	layer.add_child(panel)
-	info_label = Label.new()
-	info_label.add_theme_font_size_override("font_size", 18)
-	info_label.text = "Memuat desa..."
-	panel.add_child(info_label)
-
-	var hint := Label.new()
-	hint.position = Vector2(16, 58)
-	hint.text = "Geser layar: putar kamera  |  Cubit/scroll: zoom"
-	layer.add_child(hint)
-
-func _spawn_villager() -> void:
-	var villager := CharacterBody3D.new()
-	villager.set_script(VILLAGER_SCENE_SCRIPT)
-	villager.position = Vector3(randf_range(-5.0, 5.0), 0.0, randf_range(-5.0, 5.0))
-	add_child(villager)
-	villagers.append(villager)
-
-func _update_daylight() -> void:
-	var daylight := clampf(sin((time_of_day - 6.0) / 12.0 * PI), 0.12, 1.0)
-	sun.light_energy = lerpf(0.12, 1.2, daylight)
-	sun.rotation_degrees.x = lerpf(-5.0, -75.0, daylight)
+	status_label = Label.new()
+	status_label.add_theme_font_size_override("font_size", 22)
+	status_label.add_theme_color_override("font_color", Color("#fff4d8"))
+	status_label.text = "Memuat Kampung Cerita..."
+	panel.add_child(status_label)
+	var help := Label.new()
+	help.position = Vector2(20, 68)
+	help.add_theme_font_size_override("font_size", 17)
+	help.add_theme_color_override("font_color", Color("#ffffff"))
+	help.text = "Gerakkan karakter dengan joystick layar atau tombol WASD / panah"
+	layer.add_child(help)
