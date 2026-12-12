@@ -40,14 +40,14 @@ func _input(event: InputEvent) -> void:
 		touch_vector = ((event.position - touch_origin) / 70.0).limit_length(1.0)
 
 func _draw() -> void:
-	# Bayangan dan karakter pixel-art HD.
-	draw_ellipse(Vector2(0, 27), Vector2(19, 7), Color(0, 0, 0, 0.25))
-	draw_rect(Rect2(-13, -8, 26, 30), Color("#315d9b"))
-	draw_rect(Rect2(-10, -18, 20, 18), Color("#e9b98e"))
-	draw_rect(Rect2(-11, -21, 22, 8), Color("#33251e"))
-	draw_rect(Rect2(-7, -12, 4, 4), Color("#29211c"))
-	draw_rect(Rect2(3, -12, 4, 4), Color("#29211c"))
-	draw_rect(Rect2(-13, 18, 10, 10), Color("#49342b"))
-	draw_rect(Rect2(3, 18, 10, 10), Color("#49342b"))
-	draw_rect(Rect2(-13, -5, 26, 4), Color("#477fc1"))
-	draw_string(ThemeDB.fallback_font, Vector2(-30, -31), "KAMU", HORIZONTAL_ALIGNMENT_LEFT, 60, 12, Color.WHITE)
+	# Karakter manusia bergaya ilustrasi 2D lembut, bukan sprite kotak pixel.
+	draw_circle(Vector2(0, 27), 18, Color(0.08, 0.12, 0.08, 0.22))
+	draw_rounded_rect(Rect2(-13, -7, 26, 30), 7, Color("#315d83"))
+	draw_rounded_rect(Rect2(-10, -19, 20, 19), 8, Color("#d8a47e"))
+	draw_ellipse(Vector2(0, -19), Vector2(11, 6), Color("#34271f"))
+	draw_circle(Vector2(-4, -11), 1.6, Color("#30231d"))
+	draw_circle(Vector2(4, -11), 1.6, Color("#30231d"))
+	draw_rounded_rect(Rect2(-12, 19, 10, 11), 4, Color("#49352c"))
+	draw_rounded_rect(Rect2(2, 19, 10, 11), 4, Color("#49352c"))
+	draw_line(Vector2(-8, 0), Vector2(8, 0), Color("#6d94b4"), 2.0)
+	draw_string(ThemeDB.fallback_font, Vector2(-30, -34), "KAMU", HORIZONTAL_ALIGNMENT_LEFT, 60, 12, Color.WHITE)
