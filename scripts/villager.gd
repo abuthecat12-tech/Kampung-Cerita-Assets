@@ -32,10 +32,10 @@ func _pick_target() -> void:
 
 func _draw() -> void:
 	draw_circle(Vector2(0, 20), 12, Color(0.08, 0.12, 0.08, 0.2))
-	draw_rounded_rect(Rect2(-9, -3, 18, 19), 6, tint)
-	draw_rounded_rect(Rect2(-8, -15, 16, 13), 6, Color("#d8a47e"))
-	draw_ellipse(Vector2(0, -16), Vector2(9, 5), Color("#35271f"))
+	draw_rect(Rect2(-9, -3, 18, 19), tint)
+	draw_circle(Vector2(0, -9), 8, Color("#d8a47e"))
+	draw_circle(Vector2(0, -16), 9, Color("#35271f"))
 	draw_circle(Vector2(-3, -10), 1.2, Color("#29211c"))
 	draw_circle(Vector2(3, -10), 1.2, Color("#29211c"))
-	draw_rounded_rect(Rect2(-8, 16, 6, 8), 3, Color("#49342b"))
-	draw_rounded_rect(Rect2(2, 16, 6, 8), 3, Color("#49342b"))
+	draw_rect(Rect2(-8, 16, 6, 8), Color("#49342b"))
+	draw_rect(Rect2(2, 16, 6, 8), Color("#49342b"))
