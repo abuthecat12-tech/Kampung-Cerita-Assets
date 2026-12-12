@@ -3,6 +3,7 @@ extends CharacterBody2D
 @export var move_speed := 230.0
 var touch_vector := Vector2.ZERO
 var touch_active := false
+var touch_origin := Vector2.ZERO
 var facing := Vector2.DOWN
 
 func _ready() -> void:
@@ -30,13 +31,13 @@ func _input(event: InputEvent) -> void:
 	if event is InputEventScreenTouch:
 		if event.pressed and event.position.x < get_viewport_rect().size.x * 0.48 and event.position.y > get_viewport_rect().size.y * 0.48:
 			touch_active = true
+			touch_origin = event.position
 			touch_vector = Vector2.ZERO
 		elif not event.pressed and touch_active:
 			touch_active = false
 			touch_vector = Vector2.ZERO
 	elif event is InputEventScreenDrag and touch_active:
-		var center := Vector2(110, get_viewport_rect().size.y - 115)
-		touch_vector = ((event.position - center) / 70.0).limit_length(1.0)
+		touch_vector = ((event.position - touch_origin) / 70.0).limit_length(1.0)
 
 func _draw() -> void:
 	# Bayangan dan karakter pixel-art HD.
