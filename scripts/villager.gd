@@ -1,51 +1,41 @@
-extends CharacterBody3D
+extends CharacterBody2D
 
-@export var walk_speed: float = 1.4
-var destination := Vector3.ZERO
-var wait_time := 0.0
-var body_mesh: MeshInstance3D
+@export var walk_speed := 65.0
+var target := Vector2.ZERO
+var pause := 0.0
+var tint := Color("#d98a55")
 
 func _ready() -> void:
-	floor_snap_length = 0.3
-	var collision := CollisionShape3D.new()
-	var capsule := CapsuleShape3D.new()
-	capsule.radius = 0.28
-	capsule.height = 1.5
-	collision.shape = capsule
-	collision.position.y = 0.75
-	add_child(collision)
-
-	body_mesh = MeshInstance3D.new()
-	var mesh := CapsuleMesh.new()
-	mesh.radius = 0.28
-	mesh.height = 1.5
-	body_mesh.mesh = mesh
-	body_mesh.position.y = 0.75
-	var material := StandardMaterial3D.new()
-	material.albedo_color = [Color(0.82, 0.35, 0.22), Color(0.22, 0.42, 0.75), Color(0.88, 0.72, 0.30), Color(0.35, 0.62, 0.38)][randi() % 4]
-	body_mesh.material_override = material
-	add_child(body_mesh)
-	_pick_destination()
+	z_index = 10
+	var rng := RandomNumberGenerator.new()
+	rng.randomize()
+	tint = [Color("#d98a55"), Color("#7c9fc7"), Color("#d5b66a"), Color("#79a978")][rng.randi_range(0, 3)]
+	_pick_target()
 
 func _physics_process(delta: float) -> void:
-	if wait_time > 0.0:
-		wait_time -= delta
-		velocity.x = move_toward(velocity.x, 0.0, walk_speed * delta * 3.0)
-		velocity.z = move_toward(velocity.z, 0.0, walk_speed * delta * 3.0)
+	if pause > 0.0:
+		pause -= delta
+		velocity = Vector2.ZERO
 	else:
-		var direction := Vector3(destination.x - global_position.x, 0.0, destination.z - global_position.z).normalized()
-		velocity.x = direction.x * walk_speed
-		velocity.z = direction.z * walk_speed
-		if global_position.distance_to(destination) < 0.6:
-			_pick_destination()
-	if not is_on_floor():
-		velocity.y -= 18.0 * delta
-	else:
-		velocity.y = 0.0
+		var direction := global_position.direction_to(target)
+		velocity = direction * walk_speed
+		if global_position.distance_to(target) < 8.0:
+			_pick_target()
 	move_and_slide()
-	if Vector2(velocity.x, velocity.z).length() > 0.1:
-		body_mesh.rotation.y = atan2(-velocity.x, -velocity.z)
+	queue_redraw()
 
-func _pick_destination() -> void:
-	destination = Vector3(randf_range(-11.0, 11.0), 0.0, randf_range(-11.0, 11.0))
-	wait_time = randf_range(0.5, 2.5)
+func _pick_target() -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.randomize()
+	target = Vector2(rng.randf_range(180, 2600), rng.randf_range(180, 2200))
+	pause = rng.randf_range(0.8, 3.0)
+
+func _draw() -> void:
+	draw_ellipse(Vector2(0, 20), Vector2(12, 5), Color(0, 0, 0, 0.2))
+	draw_rect(Rect2(-9, -3, 18, 19), tint)
+	draw_rect(Rect2(-8, -15, 16, 13), Color("#e7b991"))
+	draw_rect(Rect2(-9, -18, 18, 6), Color("#3a2a22"))
+	draw_rect(Rect2(-5, -10, 3, 3), Color("#29211c"))
+	draw_rect(Rect2(3, -10, 3, 3), Color("#29211c"))
+	draw_rect(Rect2(-8, 16, 6, 7), Color("#49342b"))
+	draw_rect(Rect2(2, 16, 6, 7), Color("#49342b"))
